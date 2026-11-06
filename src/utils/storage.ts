@@ -6,7 +6,7 @@ const LOGS_KEY = 'copiloto_ti_intervention_logs_v1';
 
 export const DEFAULT_SETTINGS: AppSettings = {
   provider: 'gemini',
-  model: 'gemini-3.8-flash',
+  model: 'gemini-3.1-flash-lite',
   customGeminiKey: '',
   groqKey: '',
   openRouterKey: '',

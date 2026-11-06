@@ -96,7 +96,7 @@ export const DesktopSimulator: React.FC<DesktopSimulatorProps> = ({
       </div>
 
       {/* Desktop Icons Grid */}
-      <div className="relative z-10 p-6 grid grid-cols-2 sm:grid-cols-1 gap-6 w-fit auto-rows-min">
+      <div className="relative z-10 p-3 sm:p-6 grid grid-cols-2 sm:grid-cols-1 gap-3 sm:gap-6 w-fit auto-rows-min max-h-[calc(100vh-60px)] overflow-y-auto">
         
         {/* 1. Main Floating Copilot Desktop Icon */}
         <button
@@ -192,14 +192,14 @@ export const DesktopSimulator: React.FC<DesktopSimulatorProps> = ({
 
       {/* Start Menu Popup */}
       {isStartOpen && (
-        <div className="absolute bottom-12 left-2 z-40 w-80 rounded-2xl border border-slate-700 bg-slate-900/95 p-4 shadow-2xl backdrop-blur-xl space-y-4">
+        <div className="absolute bottom-13 left-2 right-2 sm:right-auto z-40 w-auto sm:w-80 rounded-2xl border border-slate-700 bg-slate-900/95 p-4 shadow-2xl backdrop-blur-xl space-y-4 max-h-[80vh] overflow-y-auto">
           <div className="flex items-center gap-3 pb-3 border-b border-slate-800">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-500/20 text-sky-400 border border-sky-500/40">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-500/20 text-sky-400 border border-sky-500/40 shrink-0">
               <Laptop className="h-5 w-5" />
             </div>
-            <div>
-              <h4 className="text-sm font-bold text-white">Copiloto TI Flutuante</h4>
-              <p className="text-xs text-slate-400">Ambiente de Operações de TI</p>
+            <div className="min-w-0">
+              <h4 className="text-sm font-bold text-white truncate">Copiloto TI Flutuante</h4>
+              <p className="text-xs text-slate-400 truncate">Ambiente de Operações de TI</p>
             </div>
           </div>
 
@@ -209,10 +209,10 @@ export const DesktopSimulator: React.FC<DesktopSimulatorProps> = ({
               className="w-full flex items-center justify-between p-2.5 rounded-xl hover:bg-slate-800 text-left text-xs transition"
             >
               <span className="flex items-center gap-2 font-medium text-slate-200">
-                <Monitor className="h-4 w-4 text-sky-400" />
+                <Monitor className="h-4 w-4 text-sky-400 shrink-0" />
                 Ligar / Abrir Janela Flutuante
               </span>
-              <span className="text-[10px] text-emerald-400 font-bold">
+              <span className="text-[10px] text-emerald-400 font-bold shrink-0">
                 {isCopilotOpen ? 'Ativo' : 'Iniciar'}
               </span>
             </button>
@@ -222,10 +222,10 @@ export const DesktopSimulator: React.FC<DesktopSimulatorProps> = ({
               className="w-full flex items-center justify-between p-2.5 rounded-xl hover:bg-slate-800 text-left text-xs transition"
             >
               <span className="flex items-center gap-2 font-medium text-slate-200">
-                <FileText className="h-4 w-4 text-purple-400" />
-                Ver Livro de Registros de Intervenções
+                <FileText className="h-4 w-4 text-purple-400 shrink-0" />
+                Livro de Registros de Intervenções
               </span>
-              <span className="text-[10px] text-slate-400 font-semibold">{totalLogsCount} logs</span>
+              <span className="text-[10px] text-slate-400 font-semibold shrink-0">{totalLogsCount} logs</span>
             </button>
 
             <button
@@ -233,7 +233,7 @@ export const DesktopSimulator: React.FC<DesktopSimulatorProps> = ({
               className="w-full flex items-center justify-between p-2.5 rounded-xl hover:bg-slate-800 text-left text-xs transition"
             >
               <span className="flex items-center gap-2 font-medium text-slate-200">
-                <Terminal className="h-4 w-4 text-amber-400" />
+                <Terminal className="h-4 w-4 text-amber-400 shrink-0" />
                 Caixa de Comandos & Scripts
               </span>
             </button>
@@ -243,7 +243,7 @@ export const DesktopSimulator: React.FC<DesktopSimulatorProps> = ({
               className="w-full flex items-center justify-between p-2.5 rounded-xl hover:bg-slate-800 text-left text-xs transition"
             >
               <span className="flex items-center gap-2 font-medium text-slate-200">
-                <Key className="h-4 w-4 text-emerald-400" />
+                <Key className="h-4 w-4 text-emerald-400 shrink-0" />
                 Configurar Chaves Gratuitas de IA
               </span>
             </button>
@@ -265,14 +265,14 @@ export const DesktopSimulator: React.FC<DesktopSimulatorProps> = ({
       )}
 
       {/* Taskbar at bottom */}
-      <div className="relative z-30 flex items-center justify-between h-12 border-t border-slate-800/80 bg-slate-950/90 px-3 backdrop-blur-md shadow-2xl">
+      <div className="relative z-30 flex items-center justify-between h-12 border-t border-slate-800/80 bg-slate-950/95 px-2 sm:px-3 backdrop-blur-md shadow-2xl gap-2">
         
         {/* Left: Start Menu & App Shortcuts */}
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1 sm:gap-1.5 min-w-0 shrink">
           <button
             onClick={() => setIsStartOpen(!isStartOpen)}
             title="Menu Iniciar do Sistema"
-            className={`flex items-center gap-2 rounded-xl px-3 py-1.5 text-xs font-bold transition ${
+            className={`flex items-center gap-1.5 sm:gap-2 rounded-xl px-2 sm:px-3 py-1.5 text-xs font-bold transition shrink-0 ${
               isStartOpen 
                 ? 'bg-sky-500 text-white shadow-md shadow-sky-500/20' 
                 : 'bg-slate-900 text-slate-300 hover:bg-slate-800 hover:text-white'
@@ -284,23 +284,23 @@ export const DesktopSimulator: React.FC<DesktopSimulatorProps> = ({
               <span className="h-1.5 w-1.5 bg-indigo-400 rounded-[1px]" />
               <span className="h-1.5 w-1.5 bg-emerald-400 rounded-[1px]" />
             </div>
-            <span>Iniciar</span>
+            <span className="hidden xs:inline sm:inline">Iniciar</span>
           </button>
 
           {/* Taskbar App Button: Copiloto TI */}
           <button
             onClick={onToggleCopilot}
             title={isCopilotOpen ? "Minimizar / Ocultar Copiloto TI" : "Ligar / Mostrar Copiloto TI"}
-            className={`relative flex items-center gap-2 rounded-xl px-3 py-1.5 text-xs font-medium transition ${
+            className={`relative flex items-center gap-1.5 sm:gap-2 rounded-xl px-2 sm:px-3 py-1.5 text-xs font-medium transition shrink-0 ${
               isCopilotOpen
                 ? 'bg-slate-800 text-white border border-sky-500/40'
                 : 'text-slate-400 hover:bg-slate-900 hover:text-slate-200'
             }`}
           >
-            <Monitor className="h-4 w-4 text-sky-400" />
+            <Monitor className="h-4 w-4 text-sky-400 shrink-0" />
             <span className="hidden sm:inline">Copiloto TI</span>
             {isCopilotOpen && (
-              <span className="absolute bottom-0 left-3 right-3 h-0.5 rounded-full bg-sky-400" />
+              <span className="absolute bottom-0 left-2 right-2 sm:left-3 sm:right-3 h-0.5 rounded-full bg-sky-400" />
             )}
           </button>
 
@@ -308,9 +308,9 @@ export const DesktopSimulator: React.FC<DesktopSimulatorProps> = ({
           <button
             onClick={() => { onOpenCopilot(); onOpenLogs(); }}
             title="Ver Histórico de Logs"
-            className="flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs text-slate-400 hover:bg-slate-900 hover:text-slate-200 transition"
+            className="flex items-center gap-1.5 rounded-xl px-2 sm:px-2.5 py-1.5 text-xs text-slate-400 hover:bg-slate-900 hover:text-slate-200 transition shrink-0"
           >
-            <FileText className="h-4 w-4 text-purple-400" />
+            <FileText className="h-4 w-4 text-purple-400 shrink-0" />
             <span className="hidden md:inline">Logs</span>
           </button>
 
@@ -318,21 +318,21 @@ export const DesktopSimulator: React.FC<DesktopSimulatorProps> = ({
           <button
             onClick={() => { onOpenCopilot(); onOpenTools(); }}
             title="Ferramentas e Presets de TI"
-            className="flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs text-slate-400 hover:bg-slate-900 hover:text-slate-200 transition"
+            className="flex items-center gap-1.5 rounded-xl px-2 sm:px-2.5 py-1.5 text-xs text-slate-400 hover:bg-slate-900 hover:text-slate-200 transition shrink-0"
           >
-            <Terminal className="h-4 w-4 text-amber-400" />
+            <Terminal className="h-4 w-4 text-amber-400 shrink-0" />
             <span className="hidden md:inline">Ferramentas</span>
           </button>
         </div>
 
         {/* Right: System Tray & Clock */}
-        <div className="flex items-center gap-3 text-xs text-slate-400">
+        <div className="flex items-center gap-1.5 sm:gap-3 text-xs text-slate-400 shrink-0">
           
           {/* Eye Icon in System Tray */}
           <button
             onClick={onToggleEye}
             title={isEyeOpen ? "Visão de Tela ATIVA (Olho aberto) - Clique para desligar" : "Visão de Tela DESATIVADA (Olho fechado) - Clique para ligar"}
-            className={`flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-semibold transition ${
+            className={`flex items-center gap-1 rounded-lg px-1.5 sm:px-2 py-1 text-[11px] font-semibold transition shrink-0 ${
               isEyeOpen
                 ? 'bg-sky-500/20 text-sky-300 border border-sky-500/40'
                 : 'hover:bg-slate-900 text-slate-500'
@@ -340,21 +340,21 @@ export const DesktopSimulator: React.FC<DesktopSimulatorProps> = ({
           >
             {isEyeOpen ? (
               <>
-                <Eye className="h-3.5 w-3.5 text-sky-400 animate-pulse" />
-                <span className="hidden sm:inline text-sky-300">Visão Ativa</span>
+                <Eye className="h-3.5 w-3.5 text-sky-400 animate-pulse shrink-0" />
+                <span className="hidden md:inline text-sky-300">Visão Ativa</span>
               </>
             ) : (
               <>
-                <EyeOff className="h-3.5 w-3.5" />
-                <span className="hidden sm:inline">Visão Privada</span>
+                <EyeOff className="h-3.5 w-3.5 shrink-0" />
+                <span className="hidden md:inline">Visão Privada</span>
               </>
             )}
           </button>
 
-          <span title="Rede Conectada">
+          <span title="Rede Conectada" className="hidden sm:inline-flex">
             <Wifi className="h-4 w-4 text-slate-400" />
           </span>
-          <span title="Áudio Ativo">
+          <span title="Áudio Ativo" className="hidden sm:inline-flex">
             <Volume2 className="h-4 w-4 text-slate-400" />
           </span>
 
@@ -362,7 +362,7 @@ export const DesktopSimulator: React.FC<DesktopSimulatorProps> = ({
           <button
             onClick={onToggleCopilot}
             title={isCopilotOpen ? "Desligar Copiloto Flutuante" : "Ligar Copiloto Flutuante"}
-            className={`rounded-lg p-1.5 transition ${
+            className={`rounded-lg p-1.5 transition shrink-0 ${
               isCopilotOpen
                 ? 'text-emerald-400 hover:bg-emerald-950/40'
                 : 'text-slate-500 hover:text-white hover:bg-slate-900'
@@ -372,9 +372,12 @@ export const DesktopSimulator: React.FC<DesktopSimulatorProps> = ({
           </button>
 
           {/* Clock & Date */}
-          <div className="text-right leading-none pl-2 border-l border-slate-800">
-            <div className="font-mono text-xs font-semibold text-white">{currentTime}</div>
-            <div className="font-mono text-[10px] text-slate-500 mt-0.5">{currentDate}</div>
+          <div className="text-right leading-none pl-1.5 sm:pl-2 border-l border-slate-800 shrink-0">
+            <div className="font-mono text-xs font-semibold text-white">
+              {currentTime ? currentTime.slice(0, 5) : ''}
+              <span className="hidden sm:inline">{currentTime ? currentTime.slice(5) : ''}</span>
+            </div>
+            <div className="font-mono text-[10px] text-slate-500 mt-0.5 hidden sm:block">{currentDate}</div>
           </div>
         </div>
 

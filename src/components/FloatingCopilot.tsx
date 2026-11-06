@@ -35,6 +35,9 @@ import {
   Monitor
 } from 'lucide-react';
 
+import { InterventionLogsView } from './InterventionLogsView';
+import { ITPresetsView } from './ITPresetsView';
+
 interface FloatingCopilotProps {
   isOpen: boolean;
   onPowerOff: () => void;
@@ -53,12 +56,15 @@ interface FloatingCopilotProps {
   onOpenToolsTab: () => void;
   activeTab: 'chat' | 'logs' | 'tools';
   setActiveTab: (tab: 'chat' | 'logs' | 'tools') => void;
+  onUpdateLogs: (newLogs: InterventionLog[]) => void;
+  onSelectPreset: (preset: ITPreset) => void;
   // Speech controls
   isListening: boolean;
   onToggleListen: () => void;
   isSpeaking: boolean;
   onSpeak: (text: string) => void;
   onStopSpeaking: () => void;
+  onCancelRequest?: () => void;
 }
 
 export const FloatingCopilot: React.FC<FloatingCopilotProps> = ({
@@ -77,17 +83,37 @@ export const FloatingCopilot: React.FC<FloatingCopilotProps> = ({
   onUpdateSettings,
   activeTab,
   setActiveTab,
+  onUpdateLogs,
+  onSelectPreset,
   isListening,
   onToggleListen,
   isSpeaking,
   onSpeak,
-  onStopSpeaking
+  onStopSpeaking,
+  onCancelRequest
 }) => {
   const [inputText, setInputText] = useState('');
   const [isMinimized, setIsMinimized] = useState(false);
   const [showOpacitySlider, setShowOpacitySlider] = useState(false);
   const [copiedCodeId, setCopiedCodeId] = useState<string | null>(null);
   const [showScreenPreview, setShowScreenPreview] = useState(true);
+  const [loadingSeconds, setLoadingSeconds] = useState(0);
+
+  // Timer for loading feedback so user knows it is not stuck
+  useEffect(() => {
+    let interval: any = null;
+    if (isLoading) {
+      setLoadingSeconds(0);
+      interval = setInterval(() => {
+        setLoadingSeconds((s) => s + 1);
+      }, 1000);
+    } else {
+      setLoadingSeconds(0);
+    }
+    return () => {
+      if (interval) clearInterval(interval);
+    };
+  }, [isLoading]);
 
   // Position state for floating dragging
   const [position, setPosition] = useState({ x: 0, y: 0 });
@@ -236,41 +262,43 @@ export const FloatingCopilot: React.FC<FloatingCopilotProps> = ({
   return (
     <div
       style={{
-        transform: `translate(${position.x}px, ${position.y}px)`,
+        transform: typeof window !== 'undefined' && window.innerWidth >= 640 
+          ? `translate(${position.x}px, ${position.y}px)` 
+          : undefined,
         opacity: settings.windowOpacity
       }}
-      className="fixed bottom-14 right-4 sm:right-8 z-50 flex flex-col w-[94vw] sm:w-[480px] md:w-[520px] h-[640px] max-h-[85vh] rounded-2xl border border-slate-700/80 bg-slate-900/95 text-slate-100 shadow-[0_25px_60px_-15px_rgba(0,0,0,0.7)] backdrop-blur-md overflow-hidden transition-opacity"
+      className="fixed inset-x-2 bottom-14 top-2 sm:inset-auto sm:bottom-14 sm:right-6 md:right-8 z-50 flex flex-col sm:w-[480px] md:w-[520px] sm:h-[620px] sm:max-h-[85vh] rounded-2xl border border-slate-700/80 bg-slate-900/95 text-slate-100 shadow-[0_25px_60px_-15px_rgba(0,0,0,0.7)] backdrop-blur-md overflow-hidden transition-opacity"
     >
       {/* Draggable Title Bar */}
       <div
         onMouseDown={handleMouseDown}
-        className="flex items-center justify-between border-b border-slate-800 bg-slate-950/90 px-4 py-2.5 cursor-grab active:cursor-grabbing select-none"
+        className="flex items-center justify-between border-b border-slate-800 bg-slate-950/90 px-3 sm:px-4 py-2 sm:py-2.5 cursor-grab active:cursor-grabbing select-none shrink-0"
       >
-        <div className="flex items-center gap-2.5">
-          <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-sky-500/20 text-sky-400 border border-sky-500/30">
+        <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
+          <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-sky-500/20 text-sky-400 border border-sky-500/30 shrink-0">
             <Cpu className="h-4 w-4" />
           </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h3 className="text-xs font-bold text-white tracking-wider uppercase">
-                Copiloto de TI
+          <div className="min-w-0">
+            <div className="flex items-center gap-1.5 sm:gap-2">
+              <h3 className="text-xs font-bold text-white tracking-wider uppercase truncate">
+                Copiloto TI
               </h3>
-              <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.2 text-[10px] font-semibold ${
+              <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.2 text-[9px] sm:text-[10px] font-semibold whitespace-nowrap shrink-0 ${
                 isEyeOpen
                   ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 animate-pulse'
                   : 'bg-slate-800 text-slate-400'
               }`}>
-                {isEyeOpen ? '● Visão Ativa' : '○ Modo Privado'}
+                {isEyeOpen ? '● Visão Ativa' : '○ Privado'}
               </span>
             </div>
-            <p className="text-[10px] text-slate-400 leading-none mt-0.5">
+            <p className="hidden sm:block text-[10px] text-slate-400 leading-none mt-0.5 truncate">
               {settings.provider === 'gemini' ? 'Google Gemini (Plano Gratuito)' : settings.provider.toUpperCase()}
             </p>
           </div>
         </div>
 
         {/* Action Controls in Header */}
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-1 shrink-0">
           {/* Opacity control trigger */}
           <div className="relative">
             <button
@@ -304,14 +332,14 @@ export const FloatingCopilot: React.FC<FloatingCopilotProps> = ({
           <button
             onClick={onToggleEye}
             title={isEyeOpen ? "Clique para fechar o olho (a IA PARA de ver a tela)" : "Clique para abrir o olho (IA VÊ a sua tela em tempo real)"}
-            className={`flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-semibold transition ${
+            className={`flex items-center gap-1 rounded-lg p-1.5 sm:px-2 sm:py-1 text-xs font-semibold transition shrink-0 ${
               isEyeOpen
                 ? 'bg-sky-500 text-white shadow-lg shadow-sky-500/30 ring-2 ring-sky-400/50'
                 : 'bg-slate-800/90 text-slate-400 hover:text-slate-200'
             }`}
           >
             {isEyeOpen ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
-            <span className="hidden sm:inline text-[11px]">
+            <span className="hidden md:inline text-[11px]">
               {isEyeOpen ? 'Olho Aberto' : 'Olho Fechado'}
             </span>
           </button>
@@ -337,30 +365,30 @@ export const FloatingCopilot: React.FC<FloatingCopilotProps> = ({
       </div>
 
       {/* Tabs Navigation Bar */}
-      <div className="flex items-center justify-between border-b border-slate-800 bg-slate-950/40 px-3 py-1.5 text-xs">
-        <div className="flex items-center gap-1">
+      <div className="flex items-center justify-between border-b border-slate-800 bg-slate-950/40 px-2 sm:px-3 py-1 text-xs overflow-x-auto scrollbar-none shrink-0 gap-1">
+        <div className="flex items-center gap-1 shrink-0">
           <button
             onClick={() => setActiveTab('chat')}
-            className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1 font-medium transition ${
+            className={`flex items-center gap-1.5 rounded-lg px-2 sm:px-2.5 py-1 font-medium transition text-xs whitespace-nowrap ${
               activeTab === 'chat'
                 ? 'bg-sky-500/15 text-sky-400 font-bold border border-sky-500/30'
                 : 'text-slate-400 hover:text-slate-200'
             }`}
           >
             <Terminal className="h-3.5 w-3.5" />
-            Chat & Terminal
+            <span>Chat</span>
           </button>
 
           <button
             onClick={() => setActiveTab('logs')}
-            className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1 font-medium transition ${
+            className={`flex items-center gap-1.5 rounded-lg px-2 sm:px-2.5 py-1 font-medium transition text-xs whitespace-nowrap ${
               activeTab === 'logs'
                 ? 'bg-sky-500/15 text-sky-400 font-bold border border-sky-500/30'
                 : 'text-slate-400 hover:text-slate-200'
             }`}
           >
             <FileText className="h-3.5 w-3.5" />
-            Logs de Intervenção
+            <span>Logs</span>
             <span className="rounded-full bg-slate-800 px-1.5 py-0.2 text-[10px] text-slate-300">
               {logs.length}
             </span>
@@ -368,48 +396,49 @@ export const FloatingCopilot: React.FC<FloatingCopilotProps> = ({
 
           <button
             onClick={() => setActiveTab('tools')}
-            className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1 font-medium transition ${
+            className={`flex items-center gap-1.5 rounded-lg px-2 sm:px-2.5 py-1 font-medium transition text-xs whitespace-nowrap ${
               activeTab === 'tools'
                 ? 'bg-amber-500/15 text-amber-400 font-bold border border-amber-500/30'
                 : 'text-slate-400 hover:text-slate-200'
             }`}
           >
             <Wrench className="h-3.5 w-3.5" />
-            Ferramentas TI
+            <span className="hidden sm:inline">Ferramentas TI</span>
+            <span className="sm:hidden">Ferramentas</span>
           </button>
         </div>
 
         <button
           onClick={onOpenSettings}
           title="Chaves Gratuitas & Provedor de IA"
-          className="flex items-center gap-1 text-[11px] font-medium text-slate-400 hover:text-sky-400 transition"
+          className="flex items-center gap-1 text-[11px] font-medium text-slate-400 hover:text-sky-400 transition whitespace-nowrap shrink-0 px-1"
         >
           <Key className="h-3 w-3 text-sky-400" />
-          <span className="hidden sm:inline">Chaves Gratuitas</span>
+          <span className="hidden xs:inline sm:inline">Chaves</span>
         </button>
       </div>
 
       {/* Screen Vision Active Banner / Thumbnail */}
       {isEyeOpen && (
-        <div className="border-b border-sky-900/50 bg-sky-950/30 p-2 text-xs flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <span className="relative flex h-2 w-2">
+        <div className="border-b border-sky-900/50 bg-sky-950/30 p-2 text-xs flex flex-wrap sm:flex-nowrap items-center justify-between gap-1.5 shrink-0">
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="relative flex h-2 w-2 shrink-0">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
               <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
             </span>
-            <span className="text-[11px] text-sky-200 font-medium">
-              Visão de Tela Ativa: A IA está acompanhando sua tela
+            <span className="text-[11px] text-sky-200 font-medium truncate">
+              Visão de Tela Ativa: IA acompanhando
             </span>
           </div>
 
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1.5 shrink-0">
             <button
               onClick={handleQuickAnalyzeScreen}
               disabled={isLoading}
               className="flex items-center gap-1 rounded bg-sky-600 hover:bg-sky-500 text-white px-2 py-0.5 text-[10px] font-bold shadow transition disabled:opacity-50"
             >
               <Camera className="h-3 w-3" />
-              Diagnosticar Tela Agora
+              Diagnosticar Tela
             </button>
             <button
               onClick={onToggleEye}
@@ -424,14 +453,14 @@ export const FloatingCopilot: React.FC<FloatingCopilotProps> = ({
 
       {/* When Eye is Closed: Privacy Notification */}
       {!isEyeOpen && (
-        <div className="border-b border-slate-800 bg-slate-950/50 px-3 py-1.5 text-[11px] text-slate-400 flex items-center justify-between">
-          <div className="flex items-center gap-1.5">
-            <EyeOff className="h-3 w-3 text-slate-500" />
-            <span>Modo Privado: O olho está fechado. Clique no olho para que a IA possa ver sua tela.</span>
+        <div className="border-b border-slate-800 bg-slate-950/50 px-3 py-1.5 text-[11px] text-slate-400 flex items-center justify-between gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 truncate">
+            <EyeOff className="h-3 w-3 text-slate-500 shrink-0" />
+            <span className="truncate">Modo Privado: O olho está fechado.</span>
           </div>
           <button
             onClick={onToggleEye}
-            className="text-sky-400 hover:text-sky-300 font-semibold underline text-[10px]"
+            className="text-sky-400 hover:text-sky-300 font-semibold underline text-[10px] shrink-0"
           >
             Abrir Olho
           </button>
@@ -598,14 +627,29 @@ export const FloatingCopilot: React.FC<FloatingCopilotProps> = ({
 
           {/* Loading Indicator */}
           {isLoading && (
-            <div className="flex items-center gap-2 rounded-2xl bg-slate-950/80 border border-slate-800 p-3 text-xs text-slate-300 w-fit">
-              <span className="flex h-2 w-2 relative">
+            <div className="flex items-center gap-3 rounded-2xl bg-slate-950/95 border border-sky-500/30 p-3 text-xs text-slate-200 w-fit shadow-xl">
+              <span className="flex h-2.5 w-2.5 relative">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-sky-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-sky-500"></span>
+                <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-sky-500"></span>
               </span>
-              <span className="animate-pulse">
-                {isEyeOpen ? 'Analisando tela e processando diagnóstico...' : 'Consultando orientações de TI...'}
-              </span>
+              <div className="flex items-center gap-2.5">
+                <span className="font-medium">
+                  {isEyeOpen ? 'Analisando tela e processando diagnóstico...' : 'Consultando orientações de TI...'}
+                </span>
+                <span className="text-[10px] font-mono text-sky-400 bg-slate-900 px-1.5 py-0.5 rounded border border-slate-800">
+                  {loadingSeconds}s
+                </span>
+                {onCancelRequest && (
+                  <button
+                    type="button"
+                    onClick={onCancelRequest}
+                    className="ml-1 rounded-md bg-red-950/80 border border-red-800/60 px-2 py-0.5 text-[10px] font-bold text-red-300 hover:bg-red-900 hover:text-white transition"
+                    title="Cancelar esta solicitação"
+                  >
+                    Cancelar
+                  </button>
+                )}
+              </div>
             </div>
           )}
 
@@ -693,7 +737,20 @@ export const FloatingCopilot: React.FC<FloatingCopilotProps> = ({
               <Send className="h-4 w-4" />
             </button>
           </form>
+        </div>
+      )}
 
+      {/* Logs View (Active when tab is 'logs') */}
+      {activeTab === 'logs' && (
+        <div className="flex-1 overflow-hidden">
+          <InterventionLogsView logs={logs} onUpdateLogs={onUpdateLogs} />
+        </div>
+      )}
+
+      {/* Tools View (Active when tab is 'tools') */}
+      {activeTab === 'tools' && (
+        <div className="flex-1 overflow-hidden">
+          <ITPresetsView onSelectPreset={onSelectPreset} />
         </div>
       )}
 

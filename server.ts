@@ -2,7 +2,7 @@ import express, { Request, Response } from 'express';
 import dotenv from 'dotenv';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { GoogleGenAI } from '@google/genai';
+import { GoogleGenAI, ThinkingLevel } from '@google/genai';
 
 dotenv.config();
 
@@ -58,8 +58,8 @@ app.get('/api/health', (_req: Request, res: Response) => {
     status: 'ok',
     hasServerKey,
     freeModels: [
-      { id: 'gemini-3.8-flash', name: 'Gemini 3.8 Flash (Recomendado - Gratuito no AI Studio)', provider: 'gemini', supportsVision: true },
-      { id: 'gemini-3.1-flash-lite', name: 'Gemini 3.1 Flash Lite (Ultrarrápido - Gratuito)', provider: 'gemini', supportsVision: true },
+      { id: 'gemini-3.1-flash-lite', name: 'Gemini 3.1 Flash Lite (Ultrarrápido & Recomendado - Gratuito)', provider: 'gemini', supportsVision: true },
+      { id: 'gemini-3.8-flash', name: 'Gemini 3.8 Flash (Raciocínio Profundo - Gratuito)', provider: 'gemini', supportsVision: true },
       { id: 'llama-3.3-70b-versatile', name: 'Groq - Llama 3.3 70B (Gratuito na Groq)', provider: 'groq', supportsVision: false },
       { id: 'llama-3.2-11b-vision-preview', name: 'Groq - Llama 3.2 11B Vision (Gratuito)', provider: 'groq', supportsVision: true },
       { id: 'meta-llama/llama-3.2-3b-instruct:free', name: 'OpenRouter - Free Tier Models', provider: 'openrouter', supportsVision: false }
@@ -76,7 +76,7 @@ app.post('/api/chat', async (req: Request, res: Response): Promise<void> => {
       screenImage,
       customApiKey,
       provider = 'gemini',
-      model = 'gemini-3.8-flash',
+      model = 'gemini-3.1-flash-lite',
       systemInstruction = DEFAULT_IT_SYSTEM_PROMPT
     } = req.body;
 
@@ -149,22 +149,27 @@ app.post('/api/chat', async (req: Request, res: Response): Promise<void> => {
       // Helper to generate with retries and fallback
       let response: any = null;
       let lastErr: any = null;
-      const targetModel = model || 'gemini-3.8-flash';
-      const fallbackModel = targetModel === 'gemini-3.8-flash' ? 'gemini-3.1-flash-lite' : 'gemini-3.8-flash';
+      const targetModel = model || 'gemini-3.1-flash-lite';
+      const fallbackModel = targetModel === 'gemini-3.1-flash-lite' ? 'gemini-3.8-flash' : 'gemini-3.1-flash-lite';
       let effectiveModel = targetModel;
 
       const tryGenerate = async (m: string) => {
+        const config: any = {
+          systemInstruction,
+        };
+        // Use ThinkingLevel.LOW on gemini-3.8-flash to minimize latency and ensure fast, snappy answers
+        if (m === 'gemini-3.8-flash') {
+          config.thinkingConfig = { thinkingLevel: ThinkingLevel.LOW };
+        }
         return await ai.models.generateContent({
           model: m,
           contents: { parts },
-          config: {
-            systemInstruction,
-          },
+          config,
         });
       };
 
       // Try primary model with retries
-      for (let attempt = 1; attempt <= 3; attempt++) {
+      for (let attempt = 1; attempt <= 2; attempt++) {
         try {
           response = await tryGenerate(targetModel);
           effectiveModel = targetModel;
@@ -172,8 +177,8 @@ app.post('/api/chat', async (req: Request, res: Response): Promise<void> => {
         } catch (err: any) {
           lastErr = err;
           const is503Or429 = err?.status === 503 || err?.message?.includes('503') || err?.status === 429 || err?.message?.includes('429');
-          if (is503Or429 && attempt < 3) {
-            await new Promise((resolve) => setTimeout(resolve, attempt * 1200));
+          if (is503Or429 && attempt < 2) {
+            await new Promise((resolve) => setTimeout(resolve, 800));
             continue;
           }
           break;
@@ -181,13 +186,13 @@ app.post('/api/chat', async (req: Request, res: Response): Promise<void> => {
       }
 
       // If primary model failed due to high demand (503), try fallback model
-      if (!response && (lastErr?.status === 503 || lastErr?.message?.includes('503'))) {
+      if (!response && (lastErr?.status === 503 || lastErr?.message?.includes('503') || lastErr?.status === 429)) {
         try {
-          console.warn(`[Gemini] ${targetModel} indisponível (503). Tentando modelo alternativo: ${fallbackModel}`);
+          console.warn(`[Gemini] ${targetModel} ocupado. Alternando automaticamente para modelo rápido: ${fallbackModel}`);
           response = await tryGenerate(fallbackModel);
           effectiveModel = fallbackModel;
         } catch (fallbackErr) {
-          console.error('[Gemini] Erro também no modelo alternativo:', fallbackErr);
+          console.error('[Gemini] Erro no modelo alternativo:', fallbackErr);
         }
       }
 

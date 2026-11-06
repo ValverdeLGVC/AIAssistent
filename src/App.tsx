@@ -119,9 +119,33 @@ Como posso te ajudar no seu computador hoje?`,
     }
   }, [messages.length]);
 
+  // AbortController for active requests
+  const abortControllerRef = React.useRef<AbortController | null>(null);
+
+  const handleCancelRequest = useCallback(() => {
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort('Usuário cancelou');
+      abortControllerRef.current = null;
+    }
+    setIsLoading(false);
+  }, []);
+
   // Send message to backend
   const handleSendMessage = useCallback(async (text: string, screenImage?: string) => {
     if (isLoading) return;
+
+    // Abort any prior request if still hanging
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort();
+    }
+
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
+
+    // 28-second client-side safety timeout
+    const timeoutId = setTimeout(() => {
+      controller.abort('Timeout');
+    }, 28000);
 
     const userMsgId = 'msg_' + Date.now();
     const newUserMsg: ChatMessage = {
@@ -146,6 +170,7 @@ Como posso te ajudar no seu computador hoje?`,
       const res = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        signal: controller.signal,
         body: JSON.stringify({
           prompt: text,
           screenImage: screenImage || undefined,
@@ -198,16 +223,30 @@ Como posso te ajudar no seu computador hoje?`,
         speak(cleanText, settings.speechRate, settings.speechPitch, settings.voiceVolume);
       }
     } catch (err: any) {
-      console.error('Erro na resposta:', err);
-      const errorMsg: ChatMessage = {
-        id: 'msg_err_' + Date.now(),
-        role: 'assistant',
-        content: `⚠️ Não foi possível obter resposta: ${err.message || 'Erro inesperado'}.
+      if (err.name === 'AbortError' || err === 'Timeout' || controller.signal.aborted) {
+        console.warn('Requisição cancelada ou atingiu timeout.');
+        const timeoutMsg: ChatMessage = {
+          id: 'msg_timeout_' + Date.now(),
+          role: 'assistant',
+          content: `⏱️ A resposta demorou devido à alta demanda temporária nos servidores gratuitos de IA.
+Você pode tentar novamente agora mesmo ou clicar em **Chaves Gratuitas** para alternar para o modelo **Gemini 3.1 Flash Lite** (mais rápido).`,
+          timestamp: new Date().toISOString()
+        };
+        setMessages((prev) => [...prev, timeoutMsg]);
+      } else {
+        console.error('Erro na resposta:', err);
+        const errorMsg: ChatMessage = {
+          id: 'msg_err_' + Date.now(),
+          role: 'assistant',
+          content: `⚠️ Não foi possível obter resposta: ${err.message || 'Erro inesperado'}.
 ${!hasServerKey && !settings.customGeminiKey ? '\n💡 Dica: Obtenha uma chave gratuita no Google AI Studio (leva 30 segundos) clicando no botão "Chaves Gratuitas".' : ''}`,
-        timestamp: new Date().toISOString()
-      };
-      setMessages((prev) => [...prev, errorMsg]);
+          timestamp: new Date().toISOString()
+        };
+        setMessages((prev) => [...prev, errorMsg]);
+      }
     } finally {
+      clearTimeout(timeoutId);
+      abortControllerRef.current = null;
       setIsLoading(false);
     }
   }, [isLoading, messages, settings, hasServerKey, speak]);
@@ -268,23 +307,26 @@ ${!hasServerKey && !settings.customGeminiKey ? '\n💡 Dica: Obtenha uma chave g
           setActiveTab={setActiveTab}
           onOpenLogsTab={() => setActiveTab('logs')}
           onOpenToolsTab={() => setActiveTab('tools')}
+          onUpdateLogs={setLogs}
+          onSelectPreset={handleSelectPreset}
           isListening={isListening}
           onToggleListen={toggleListening}
           isSpeaking={isSpeaking}
           onSpeak={(txt) => speak(txt, settings.speechRate, settings.speechPitch, settings.voiceVolume)}
           onStopSpeaking={stopSpeaking}
+          onCancelRequest={handleCancelRequest}
         />
       )}
 
       {/* 3. Full Logs Manager Modal (when opened from Desktop icon or expanded) */}
       {showFullLogsModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4 sm:p-8">
-          <div className="relative w-full max-w-4xl h-[85vh] rounded-2xl border border-slate-700 bg-slate-900 shadow-2xl flex flex-col overflow-hidden">
-            <div className="flex items-center justify-between border-b border-slate-800 bg-slate-950 px-6 py-3">
-              <h3 className="text-sm font-bold text-white">Central de Relatórios & Histórico de Intervenções</h3>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-2 sm:p-6 md:p-8">
+          <div className="relative w-full max-w-4xl h-[90vh] sm:h-[85vh] rounded-2xl border border-slate-700 bg-slate-900 shadow-2xl flex flex-col overflow-hidden">
+            <div className="flex items-center justify-between border-b border-slate-800 bg-slate-950 px-4 sm:px-6 py-3">
+              <h3 className="text-xs sm:text-sm font-bold text-white truncate">Central de Relatórios & Histórico de Intervenções</h3>
               <button
                 onClick={() => setShowFullLogsModal(false)}
-                className="rounded-lg px-3 py-1 text-xs text-slate-400 hover:text-white hover:bg-slate-800 transition"
+                className="rounded-lg px-3 py-1 text-xs text-slate-400 hover:text-white hover:bg-slate-800 transition shrink-0 ml-2"
               >
                 Fechar
               </button>
@@ -298,13 +340,13 @@ ${!hasServerKey && !settings.customGeminiKey ? '\n💡 Dica: Obtenha uma chave g
 
       {/* 4. Full IT Tools & Presets Modal (when opened from Desktop icon) */}
       {showFullToolsModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4 sm:p-8">
-          <div className="relative w-full max-w-3xl h-[80vh] rounded-2xl border border-slate-700 bg-slate-900 shadow-2xl flex flex-col overflow-hidden">
-            <div className="flex items-center justify-between border-b border-slate-800 bg-slate-950 px-6 py-3">
-              <h3 className="text-sm font-bold text-white">Central de Ferramentas de TI & Presets</h3>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-2 sm:p-6 md:p-8">
+          <div className="relative w-full max-w-3xl h-[88vh] sm:h-[80vh] rounded-2xl border border-slate-700 bg-slate-900 shadow-2xl flex flex-col overflow-hidden">
+            <div className="flex items-center justify-between border-b border-slate-800 bg-slate-950 px-4 sm:px-6 py-3">
+              <h3 className="text-xs sm:text-sm font-bold text-white truncate">Central de Ferramentas de TI & Presets</h3>
               <button
                 onClick={() => setShowFullToolsModal(false)}
-                className="rounded-lg px-3 py-1 text-xs text-slate-400 hover:text-white hover:bg-slate-800 transition"
+                className="rounded-lg px-3 py-1 text-xs text-slate-400 hover:text-white hover:bg-slate-800 transition shrink-0 ml-2"
               >
                 Fechar
               </button>

@@ -100,26 +100,26 @@ export const FreeKeyTutorialModal: React.FC<FreeKeyTutorialModalProps> = ({
       <div className="relative w-full max-w-2xl rounded-2xl border border-slate-700 bg-slate-900 text-slate-100 shadow-2xl overflow-hidden my-auto">
         
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-slate-800 bg-slate-950/80 px-6 py-4">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-500/10 text-sky-400 border border-sky-500/30">
+        <div className="flex items-center justify-between border-b border-slate-800 bg-slate-950/80 px-4 sm:px-6 py-3 sm:py-4 shrink-0">
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+            <div className="flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-xl bg-sky-500/10 text-sky-400 border border-sky-500/30 shrink-0">
               <Key className="h-5 w-5" />
             </div>
-            <div>
-              <h2 className="text-lg font-bold text-white flex items-center gap-2">
-                Central de IA & Planos 100% Gratuitos
-                <span className="rounded-full bg-emerald-500/10 px-2 py-0.5 text-xs font-semibold text-emerald-400 border border-emerald-500/20">
-                  Sem Cartão de Crédito
+            <div className="min-w-0">
+              <h2 className="text-sm sm:text-base md:text-lg font-bold text-white flex items-center gap-1.5 sm:gap-2 flex-wrap">
+                <span>Central de IA & Planos Gratuitos</span>
+                <span className="rounded-full bg-emerald-500/10 px-2 py-0.2 text-[10px] sm:text-xs font-semibold text-emerald-400 border border-emerald-500/20">
+                  Sem Cartão
                 </span>
               </h2>
-              <p className="text-xs text-slate-400">
-                Configure ou alterne provedores gratuitos. Tudo é salvo no seu navegador (localStorage).
+              <p className="text-[10px] sm:text-xs text-slate-400 truncate">
+                Configure ou alterne provedores gratuitos salvos no navegador.
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white transition"
+            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white transition shrink-0 ml-2"
           >
             <X className="h-5 w-5" />
           </button>
@@ -127,58 +127,61 @@ export const FreeKeyTutorialModal: React.FC<FreeKeyTutorialModalProps> = ({
 
         {/* Server Key Banner */}
         {hasServerKey && (
-          <div className="mx-6 mt-4 flex items-center justify-between rounded-xl bg-gradient-to-r from-emerald-950/40 via-slate-900 to-sky-950/30 border border-emerald-500/30 p-3.5">
-            <div className="flex items-center gap-3">
+          <div className="mx-3 sm:mx-6 mt-3 sm:mt-4 flex items-center justify-between rounded-xl bg-gradient-to-r from-emerald-950/40 via-slate-900 to-sky-950/30 border border-emerald-500/30 p-3 sm:p-3.5 gap-2">
+            <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
               <Server className="h-5 w-5 text-emerald-400 shrink-0" />
-              <div>
-                <p className="text-xs font-semibold text-emerald-300">
-                  Chave Nativa do Servidor Já Detectada!
+              <div className="min-w-0">
+                <p className="text-xs font-semibold text-emerald-300 truncate">
+                  Chave Nativa do Servidor Ativa!
                 </p>
-                <p className="text-[11px] text-slate-300">
-                  Você já pode usar o Copiloto imediatamente sem precisar colar nenhuma chave de API.
+                <p className="text-[10px] sm:text-[11px] text-slate-300">
+                  Você já pode usar o Copiloto imediatamente sem colar chave.
                 </p>
               </div>
             </div>
-            <span className="shrink-0 rounded-md bg-emerald-500/20 px-2 py-1 text-[11px] font-bold text-emerald-300 border border-emerald-500/40">
-              Pronto para Uso
+            <span className="shrink-0 rounded-md bg-emerald-500/20 px-2 py-0.5 sm:py-1 text-[10px] sm:text-[11px] font-bold text-emerald-300 border border-emerald-500/40">
+              Pronto
             </span>
           </div>
         )}
 
         {/* Provider Tabs */}
-        <div className="flex border-b border-slate-800 px-6 pt-3 gap-2 bg-slate-950/40">
+        <div className="flex border-b border-slate-800 px-3 sm:px-6 pt-2 sm:pt-3 gap-1 sm:gap-2 bg-slate-950/40 overflow-x-auto scrollbar-none shrink-0">
           <button
-            onClick={() => { setActiveTab('gemini'); setSelectedProvider('gemini'); setSelectedModel('gemini-3.8-flash'); }}
-            className={`flex items-center gap-2 border-b-2 px-4 py-2.5 text-sm font-medium transition ${
+            onClick={() => { setActiveTab('gemini'); setSelectedProvider('gemini'); setSelectedModel('gemini-3.1-flash-lite'); }}
+            className={`flex items-center gap-1.5 border-b-2 px-3 sm:px-4 py-2 sm:py-2.5 text-xs sm:text-sm font-medium transition shrink-0 whitespace-nowrap ${
               activeTab === 'gemini'
                 ? 'border-sky-500 text-sky-400 bg-sky-500/5 rounded-t-lg'
                 : 'border-transparent text-slate-400 hover:text-slate-200'
             }`}
           >
-            <Sparkles className="h-4 w-4" />
-            Google Gemini (Recomendado)
+            <Sparkles className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+            <span>Google Gemini</span>
+            <span className="hidden sm:inline">(Recomendado)</span>
           </button>
           <button
             onClick={() => { setActiveTab('groq'); setSelectedProvider('groq'); setSelectedModel('llama-3.2-11b-vision-preview'); }}
-            className={`flex items-center gap-2 border-b-2 px-4 py-2.5 text-sm font-medium transition ${
+            className={`flex items-center gap-1.5 border-b-2 px-3 sm:px-4 py-2 sm:py-2.5 text-xs sm:text-sm font-medium transition shrink-0 whitespace-nowrap ${
               activeTab === 'groq'
                 ? 'border-amber-500 text-amber-400 bg-amber-500/5 rounded-t-lg'
                 : 'border-transparent text-slate-400 hover:text-slate-200'
             }`}
           >
-            <Zap className="h-4 w-4" />
-            Groq Cloud (Llama Vision)
+            <Zap className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+            <span>Groq Cloud</span>
+            <span className="hidden sm:inline">(Llama Vision)</span>
           </button>
           <button
             onClick={() => { setActiveTab('openrouter'); setSelectedProvider('openrouter'); setSelectedModel('meta-llama/llama-3.2-3b-instruct:free'); }}
-            className={`flex items-center gap-2 border-b-2 px-4 py-2.5 text-sm font-medium transition ${
+            className={`flex items-center gap-1.5 border-b-2 px-3 sm:px-4 py-2 sm:py-2.5 text-xs sm:text-sm font-medium transition shrink-0 whitespace-nowrap ${
               activeTab === 'openrouter'
                 ? 'border-indigo-500 text-indigo-400 bg-indigo-500/5 rounded-t-lg'
                 : 'border-transparent text-slate-400 hover:text-slate-200'
             }`}
           >
-            <Cpu className="h-4 w-4" />
-            OpenRouter Free
+            <Cpu className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+            <span>OpenRouter</span>
+            <span className="hidden sm:inline">Free</span>
           </button>
         </div>
 
@@ -232,8 +235,8 @@ export const FreeKeyTutorialModal: React.FC<FreeKeyTutorialModalProps> = ({
                   onChange={(e) => setSelectedModel(e.target.value)}
                   className="w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-2.5 text-sm text-white focus:border-sky-500 focus:outline-none"
                 >
-                  <option value="gemini-3.8-flash">Gemini 3.8 Flash (Recomendado - Multimodal com Visão de Tela)</option>
-                  <option value="gemini-3.1-flash-lite">Gemini 3.1 Flash Lite (Ultrarrápido para Comandos)</option>
+                  <option value="gemini-3.1-flash-lite">Gemini 3.1 Flash Lite (Recomendado - Ultrarrápido com Visão de Tela)</option>
+                  <option value="gemini-3.8-flash">Gemini 3.8 Flash (Raciocínio Profundo)</option>
                 </select>
               </div>
             </div>
@@ -362,12 +365,12 @@ export const FreeKeyTutorialModal: React.FC<FreeKeyTutorialModalProps> = ({
         </div>
 
         {/* Footer Actions */}
-        <div className="flex items-center justify-between border-t border-slate-800 bg-slate-950 px-6 py-4">
+        <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between border-t border-slate-800 bg-slate-950 px-4 sm:px-6 py-3 sm:py-4 gap-2.5 shrink-0">
           <button
             type="button"
             onClick={handleTestKey}
             disabled={testStatus?.loading}
-            className="flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-800/80 px-4 py-2 text-xs font-medium text-slate-200 hover:bg-slate-700 hover:text-white transition disabled:opacity-50"
+            className="flex items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-800/80 px-4 py-2 text-xs font-medium text-slate-200 hover:bg-slate-700 hover:text-white transition disabled:opacity-50"
           >
             {testStatus?.loading ? (
               <span className="flex items-center gap-1.5">
@@ -382,19 +385,19 @@ export const FreeKeyTutorialModal: React.FC<FreeKeyTutorialModalProps> = ({
             )}
           </button>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
             <button
               onClick={onClose}
-              className="rounded-xl px-4 py-2 text-xs font-medium text-slate-400 hover:bg-slate-800 hover:text-white transition"
+              className="flex-1 sm:flex-initial rounded-xl px-4 py-2 text-xs font-medium text-slate-400 hover:bg-slate-800 hover:text-white transition text-center"
             >
               Cancelar
             </button>
             <button
               onClick={handleSave}
-              className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 px-5 py-2 text-xs font-semibold text-white shadow-lg shadow-sky-500/20 hover:from-sky-400 hover:to-blue-500 transition"
+              className="flex-1 sm:flex-initial flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 px-4 sm:px-5 py-2 text-xs font-semibold text-white shadow-lg shadow-sky-500/20 hover:from-sky-400 hover:to-blue-500 transition"
             >
-              <CheckCircle2 className="h-4 w-4" />
-              Salvar Configurações
+              <CheckCircle2 className="h-4 w-4 shrink-0" />
+              <span>Salvar</span>
             </button>
           </div>
         </div>
